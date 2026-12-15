@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
 
+from app.api.v1 import projects
 from app.api.v1.tasks import router
 from app.db.session import engine
 
@@ -17,6 +18,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan, title="Task Manager API", docs_url=None)
 app.include_router(router, prefix="/api/v1")
+app.include_router(projects.router, prefix="/api/v1")
 app.mount(
     "/static",
     StaticFiles(directory=str(files("swagger_ui").joinpath("static"))),

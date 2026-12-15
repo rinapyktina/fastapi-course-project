@@ -1,35 +1,51 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Query
 
-from app.db.session import AsyncSession, get_session
-from app.schemas.task import TaskCreate, TaskRead
-from app.services import tasks
+from app.api.deps import API, Params
+from app.schemas.task import (
+    CommentCreate,
+    CommentRead,
+    Page,
+    TaskCreate,
+    TaskFilter,
+    TaskRead,
+)
 
-DB = Annotated[AsyncSession, Depends(get_session)]
-router = APIRouter(prefix="/tasks", tags=["Tasks"])
-
-
-@router.get("")
-async def list_tasks(db: DB) -> list[TaskRead]:
-    return await tasks.all_tasks(db)
-
-
-@router.get("/{task_id}")
-async def get_task(db: DB, task_id: int) -> TaskRead:
-    return await tasks.get(db, task_id)
+router = APIRouter(tags=["Tasks"])
 
 
-@router.post("", status_code=201)
-async def create_task(db: DB, task: TaskCreate) -> TaskRead:
-    return await tasks.save(db, task)
+@router.post("/projects/{project_id}/tasks", status_code=201)
+async def create_task(project_id: int, data: TaskCreate, api: API) -> TaskRead:
+    return await api.save_task(data, project_id)
 
 
-@router.put("/{task_id}")
-async def update_task(db: DB, task_id: int, task: TaskCreate) -> TaskRead:
-    return await tasks.save(db, task, task_id)
+@router.get("/tasks")
+async def list_tasks(api: API, p: Annotated[TaskFilter, Query()]) -> Page[TaskRead]:
+    return await api.store.tasks(p, api.user)
 
 
-@router.delete("/{task_id}", status_code=204)
-async def delete_task(db: DB, task_id: int) -> None:
-    await tasks.remove(db, task_id)
+@router.get("/tasks/{task_id}")
+async def get_task(task_id: int, api: API) -> TaskRead:
+    return await api.task(task_id)
+
+
+@router.put("/tasks/{task_id}")
+async def update_task(task_id: int, data: TaskCreate, api: API) -> TaskRead:
+    return await api.save_task(data, key=task_id)
+
+
+@router.delete("/tasks/{task_id}", status_code=204)
+async def delete_task(task_id: int, api: API) -> None:
+    await api.store.remove(await api.task(task_id, True))
+
+
+@router.post("/tasks/{task_id}/comments", status_code=201)
+async def add_comment(task_id: int, data: CommentCreate, api: API) -> CommentRead:
+    return await api.comment(task_id, data)
+
+
+@router.get("/tasks/{task_id}/comments")
+async def comments(task_id: int, p: Params, api: API) -> Page[CommentRead]:
+    await api.task(task_id)
+    return await api.store.comments(task_id, p)
