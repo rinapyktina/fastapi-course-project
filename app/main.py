@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from importlib.resources import files
 
 from fastapi import FastAPI
@@ -5,8 +6,19 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.tasks import router
+from app.db.session import engine
+from app.models import Base
 
-app = FastAPI(title="Task Manager API", docs_url=None)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    yield
+    await engine.dispose()
+
+
+app = FastAPI(lifespan=lifespan, title="Task Manager API", docs_url=None)
 app.include_router(router, prefix="/api/v1")
 app.mount(
     "/static",

@@ -1,28 +1,32 @@
-from itertools import count
-
 from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.schemas.task import TaskCreate, TaskRead
-
-tasks: dict[int, TaskRead] = {}
-ids = count(1)
+from app.models import Task
+from app.schemas.task import TaskCreate
 
 
-def get(task_id: int) -> TaskRead:
-    if task_id not in tasks:
+async def all_tasks(db: AsyncSession):
+    return (await db.scalars(select(Task).order_by(Task.id))).all()
+
+
+async def get(db: AsyncSession, task_id: int) -> Task:
+    row = await db.get(Task, task_id)
+    if row is None:
         raise HTTPException(404, "Task not found")
-    return tasks[task_id]
+    return row
 
 
-def save(task: TaskCreate, task_id: int | None = None) -> TaskRead:
-    if task_id is None:
-        task_id = next(ids)
-    else:
-        get(task_id)
-    tasks[task_id] = TaskRead(id=task_id, **task.model_dump())
-    return tasks[task_id]
+async def save(db: AsyncSession, task: TaskCreate, task_id: int | None = None) -> Task:
+    row = Task() if task_id is None else await get(db, task_id)
+    for key, value in task.model_dump().items():
+        setattr(row, key, value)
+    db.add(row)
+    await db.commit()
+    await db.refresh(row)
+    return row
 
 
-def remove(task_id: int) -> None:
-    get(task_id)
-    del tasks[task_id]
+async def remove(db: AsyncSession, task_id: int) -> None:
+    await db.delete(await get(db, task_id))
+    await db.commit()

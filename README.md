@@ -2,3 +2,4 @@
 Python 3.11+. Из корня проекта в активном окружении выполните `python -m pip install -r requirements.txt`, затем `python -m uvicorn app.main:app --reload`.
 Откройте http://127.0.0.1:8000/docs и создайте задачу через POST /api/v1/tasks с телом `{"title":"Защита"}`.
 В первой работе задачи хранятся до перезапуска процесса.
+В ЛР2 используется SQLite, настройка DATABASE_URL приведена в .env.example. Таблица создаётся при запуске.
