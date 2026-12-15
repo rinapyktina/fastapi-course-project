@@ -11,3 +11,4 @@ class Task(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str] = mapped_column(String(150))
     description: Mapped[str | None]
+    status: Mapped[str] = mapped_column(String(20), server_default="todo")

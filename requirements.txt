@@ -6,3 +6,4 @@ sqlalchemy[asyncio]>=2.0.36,<2.2
 aiosqlite>=0.20,<1
 pydantic-settings>=2.6,<3
 python-dotenv>=1,<2
+alembic>=1.14,<2
