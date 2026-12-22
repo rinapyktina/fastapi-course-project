@@ -3,8 +3,8 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.security import decode, hasher, token, verify
 from app.models import User
+from app.repositories.store import Store
 from app.schemas.user import Login, Register, Tokens
-from app.services.store import Store
 
 
 class Auth:

@@ -28,5 +28,4 @@ async def me(api: API) -> UserRead:
 
 @router.put("/users/me")
 async def profile(data: Profile, api: API) -> UserRead:
-    api.user.name = data.name
-    return await api.store.save(api.user)
+    return await api.update_profile(data.name)

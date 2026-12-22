@@ -23,7 +23,7 @@ async def create_task(project_id: int, data: TaskCreate, api: API) -> TaskRead:
 
 @router.get("/tasks")
 async def list_tasks(api: API, p: Annotated[TaskFilter, Query()]) -> Page[TaskRead]:
-    return await api.store.tasks(p, api.user)
+    return await api.list_tasks(p)
 
 
 @router.get("/tasks/{task_id}")
@@ -48,5 +48,4 @@ async def add_comment(task_id: int, data: CommentCreate, api: API) -> CommentRea
 
 @router.get("/tasks/{task_id}/comments")
 async def comments(task_id: int, p: Params, api: API) -> Page[CommentRead]:
-    await api.task(task_id)
-    return await api.store.comments(task_id, p)
+    return await api.list_comments(task_id, p)

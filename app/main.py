@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import attachments, auth, projects
 from app.api.v1.tasks import router
+from app.core.errors import configure
 from app.db.session import engine
 
 
@@ -17,6 +18,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan, title="Task Manager API", docs_url=None)
+configure(app)
 app.include_router(router, prefix="/api/v1")
 app.include_router(attachments.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")

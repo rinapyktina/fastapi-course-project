@@ -5,9 +5,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.db.session import AsyncSession, get_session
 from app.models import User
+from app.repositories.store import Store
 from app.schemas.task import Paging
 from app.services.auth import Auth
-from app.services.store import Store
 from app.services.tasks import Service
 
 DB = Annotated[AsyncSession, Depends(get_session)]

@@ -14,7 +14,7 @@ async def create_project(data: ProjectCreate, api: API) -> ProjectRead:
 
 @router.get("")
 async def projects(p: Params, api: API) -> Page[ProjectRead]:
-    return await api.store.projects(p, api.user)
+    return await api.list_projects(p)
 
 
 @router.get("/{project_id}")

@@ -1,8 +1,8 @@
 from fastapi import HTTPException
 
 from app.models import Comment, Project, Task, User
+from app.repositories.store import Store
 from app.schemas.task import CommentCreate, ProjectCreate, TaskCreate
-from app.services.store import Store
 
 
 class Service:
@@ -73,3 +73,21 @@ class Service:
         return await self.store.save(
             Comment(user_id=self.user.id, task_id=key, text=data.text)
         )
+
+    async def list_tasks(self, params):
+        return await self.store.tasks(params, self.user)
+
+    async def list_projects(self, params):
+        return await self.store.projects(params, self.user)
+
+    async def list_comments(self, key: int, params):
+        await self.task(key)
+        return await self.store.comments(key, params)
+
+    async def list_attachments(self, key: int, params):
+        await self.task(key)
+        return await self.store.attachments(key, params)
+
+    async def update_profile(self, name: str):
+        self.user.name = name
+        return await self.store.save(self.user)

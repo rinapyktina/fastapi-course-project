@@ -81,3 +81,9 @@ async def delete_parent(api: Service, row):
     await api.store.remove(row)
     for name in paths:
         (settings.upload_dir / name).unlink(missing_ok=True)
+
+
+async def remove_attachment(api: Service, key: int):
+    row, path = await attachment(api, key, True)
+    await api.store.remove(row)
+    path.unlink(missing_ok=True)

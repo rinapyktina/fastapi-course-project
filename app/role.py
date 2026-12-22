@@ -4,7 +4,7 @@ import argparse
 import asyncio
 
 from app.db.session import engine, sessions
-from app.services.store import Store
+from app.repositories.store import Store
 
 
 async def main():

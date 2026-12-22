@@ -25,3 +25,9 @@ def test_filters(client, project, task):
     ).json()
     assert data["pages"] == 2 and data["items"][0]["title"] == "Three"
     assert client.get("tasks?status=done").json()["total"] == 0
+
+
+def test_error_format(client, user):
+    for url, code in (("tasks/999", "not_found"), ("tasks?size=0", "validation_error")):
+        error = client.get(url).json()["error"]
+        assert error["code"] == code and "details" in error and "message" in error

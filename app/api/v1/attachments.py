@@ -19,8 +19,7 @@ async def upload(
 
 @router.get("/tasks/{task_id}/attachments")
 async def attachments(task_id: int, p: Params, api: API) -> Page[AttachmentRead]:
-    await api.task(task_id)
-    return await api.store.attachments(task_id, p)
+    return await api.list_attachments(task_id, p)
 
 
 @router.get("/attachments/{attachment_id}", response_class=FileResponse)
@@ -38,6 +37,4 @@ async def download(attachment_id: int, api: API):
 
 @router.delete("/attachments/{attachment_id}", status_code=204)
 async def delete_attachment(attachment_id: int, api: API) -> None:
-    row, path = await files.attachment(api, attachment_id, True)
-    await api.store.remove(row)
-    path.unlink(missing_ok=True)
+    await files.remove_attachment(api, attachment_id)
