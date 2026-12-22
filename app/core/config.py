@@ -1,3 +1,4 @@
+from pathlib import Path
 from secrets import token_urlsafe
 
 from pydantic import Field
@@ -5,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    upload_dir: Path = Path("uploads")
     app_secret_key: str = Field(
         default_factory=lambda: token_urlsafe(48), min_length=32
     )

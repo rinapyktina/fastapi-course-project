@@ -76,3 +76,13 @@ class Page(BaseModel, Generic[T]):
     page: int
     size: int
     pages: int
+
+
+class AttachmentRead(Schema):
+    id: int
+    filename: str
+    content_type: str
+    size: int
+    task_id: int
+    user_id: int
+    created_at: datetime

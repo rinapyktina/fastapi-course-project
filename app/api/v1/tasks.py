@@ -11,6 +11,7 @@ from app.schemas.task import (
     TaskFilter,
     TaskRead,
 )
+from app.services.files import delete_parent
 
 router = APIRouter(tags=["Tasks"])
 
@@ -37,7 +38,7 @@ async def update_task(task_id: int, data: TaskCreate, api: API) -> TaskRead:
 
 @router.delete("/tasks/{task_id}", status_code=204)
 async def delete_task(task_id: int, api: API) -> None:
-    await api.store.remove(await api.task(task_id, True))
+    await delete_parent(api, await api.task(task_id, True))
 
 
 @router.post("/tasks/{task_id}/comments", status_code=201)

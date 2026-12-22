@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Comment, Project, Tag, Task, User
+from app.models import Attachment, Comment, Project, Tag, Task, User
 from app.schemas.task import Paging, TaskFilter
 
 
@@ -74,3 +74,16 @@ class Store:
         rows = await self.db.scalars(select(Tag).where(Tag.name.in_(names)))
         existing = {t.name: t for t in rows}
         return [existing.get(name) or Tag(name=name) for name in sorted(set(names))]
+
+    async def attachments(self, key: int, p: Paging):
+        return await self.page(
+            Attachment, select(Attachment).where(Attachment.task_id == key), p
+        )
+
+    async def paths(self, row):
+        q = select(Attachment.file_path)
+        if isinstance(row, Project):
+            q = q.join(Task).where(Task.project_id == row.id)
+        else:
+            q = q.where(Attachment.task_id == row.id)
+        return (await self.db.scalars(q)).all()

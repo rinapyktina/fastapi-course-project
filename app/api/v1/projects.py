@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.deps import API, Params
 from app.schemas.task import Page, ProjectCreate, ProjectRead
+from app.services.files import delete_parent
 
 router = APIRouter(prefix="/projects", tags=["Projects"])
 
@@ -28,7 +29,7 @@ async def update_project(project_id: int, data: ProjectCreate, api: API) -> Proj
 
 @router.delete("/{project_id}", status_code=204)
 async def delete_project(project_id: int, api: API) -> None:
-    await api.store.remove(await api.project(project_id, True))
+    await delete_parent(api, await api.project(project_id, True))
 
 
 @router.put("/{project_id}/members/{user_id}", status_code=204)
