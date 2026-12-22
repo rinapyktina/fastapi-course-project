@@ -6,15 +6,16 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from app.core.config import settings
 
 engine = create_async_engine(settings.database_url)
+
+
+def foreign_keys(connection, _):
+    cursor = connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
 if engine.dialect.name == "sqlite":
-
-    @event.listens_for(engine.sync_engine, "connect")
-    def foreign_keys(connection, _):
-        cursor = connection.cursor()
-        cursor.execute("PRAGMA foreign_keys=ON")
-        cursor.close()
-
-
+    event.listen(engine.sync_engine, "connect", foreign_keys)
 sessions = async_sessionmaker(engine, expire_on_commit=False)
 
 

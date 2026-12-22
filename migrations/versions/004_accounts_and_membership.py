@@ -32,9 +32,7 @@ def upgrade() -> None:
     with op.batch_alter_table("users", schema=None) as batch_op:
         batch_op.add_column(sa.Column("password_hash", sa.String(), nullable=True))
         batch_op.add_column(
-            sa.Column(
-                "role", sa.String(length=12), server_default="user", nullable=False
-            )
+            sa.Column("role", sa.String(length=12), server_default="user", nullable=False)
         )
 
     # ### end Alembic commands ###

@@ -16,9 +16,7 @@ class Auth:
             raise HTTPException(409, "Email already registered")
         encoded = await run_in_threadpool(hasher.hash, data.password.get_secret_value())
         return await self.store.save(
-            User(
-                email=data.email.lower(), name=data.name.strip(), password_hash=encoded
-            )
+            User(email=data.email.lower(), name=data.name.strip(), password_hash=encoded)
         )
 
     def issue(self, user: User) -> Tokens:

@@ -73,9 +73,7 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     with op.batch_alter_table("comments", schema=None) as batch_op:
-        batch_op.create_index(
-            batch_op.f("ix_comments_task_id"), ["task_id"], unique=False
-        )
+        batch_op.create_index(batch_op.f("ix_comments_task_id"), ["task_id"], unique=False)
 
     op.create_table(
         "task_tags",

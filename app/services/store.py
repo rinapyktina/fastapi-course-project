@@ -66,9 +66,7 @@ class Store:
         return await self.page(Task, q, p)
 
     async def comments(self, key: int, p: Paging):
-        return await self.page(
-            Comment, select(Comment).where(Comment.task_id == key), p
-        )
+        return await self.page(Comment, select(Comment).where(Comment.task_id == key), p)
 
     async def tags(self, names: list[str]):
         rows = await self.db.scalars(select(Tag).where(Tag.name.in_(names)))

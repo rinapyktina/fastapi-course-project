@@ -27,9 +27,7 @@ async def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> User:
     if credentials is None:
-        raise HTTPException(
-            401, "Login required", headers={"WWW-Authenticate": "Bearer"}
-        )
+        raise HTTPException(401, "Login required", headers={"WWW-Authenticate": "Bearer"})
     return await auth.identify(credentials.credentials, "access")
 
 

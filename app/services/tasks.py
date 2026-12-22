@@ -50,9 +50,7 @@ class Service:
 
     async def save_project(self, data: ProjectCreate, key: int | None = None):
         row = (
-            Project(owner_id=self.user.id)
-            if key is None
-            else await self.project(key, True)
+            Project(owner_id=self.user.id) if key is None else await self.project(key, True)
         )
         row.name = data.name
         return await self.store.save(row)
