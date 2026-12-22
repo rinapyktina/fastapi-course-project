@@ -1,6 +1,10 @@
+import asyncio
 from contextlib import asynccontextmanager
 from importlib.resources import files
+from pathlib import Path
 
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
@@ -11,8 +15,14 @@ from app.db.session import engine
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    yield
-    await engine.dispose()
+    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    config.attributes["configure_logger"] = False
+    try:
+        # Alembic runs its own asyncio loop in migrations/env.py.
+        await asyncio.to_thread(command.upgrade, config, "head")
+        yield
+    finally:
+        await engine.dispose()
 
 
 app = FastAPI(lifespan=lifespan, title="Task Manager API", docs_url=None)
