@@ -17,10 +17,36 @@ class Service:
         return row
 
     async def project(self, key: int, edit=False):
-        return await self.require(Project, key)
+        row = await self.require(Project, key)
+        if (
+            self.user.role != "admin"
+            and row.owner_id != self.user.id
+            and (edit or self.user not in row.members)
+        ):
+            raise HTTPException(403, "Project access denied")
+        return row
+
+    async def add_member(self, key: int, uid: int):
+        project = await self.project(key, True)
+        member = await self.require(User, uid)
+        if member not in project.members:
+            project.members.append(member)
+            await self.store.save(project)
 
     async def task(self, key: int, edit=False):
-        return await self.require(Task, key)
+        row = await self.require(Task, key)
+        if self.user.role == "admin":
+            return row
+        if row.project_id is None:
+            raise HTTPException(403, "Legacy task requires admin")
+        project = await self.project(row.project_id)
+        if (
+            edit
+            and self.user.role != "manager"
+            and self.user.id not in (row.owner_id, project.owner_id)
+        ):
+            raise HTTPException(403, "Task access denied")
+        return row
 
     async def save_project(self, data: ProjectCreate, key: int | None = None):
         row = (

@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Comment, Project, Tag, Task
+from app.models import Comment, Project, Tag, Task, User
 from app.schemas.task import Paging, TaskFilter
 
 
@@ -37,11 +37,26 @@ class Store:
             "pages": (total + p.size - 1) // p.size,
         }
 
+    async def by_email(self, email: str):
+        return await self.db.scalar(select(User).where(User.email == email.lower()))
+
+    def visible(self, user):
+        q = select(Project)
+        if user.role != "admin":
+            q = q.where(
+                (Project.owner_id == user.id) | Project.members.any(User.id == user.id)
+            )
+        return q
+
     async def projects(self, p: Paging, user):
-        return await self.page(Project, select(Project), p)
+        return await self.page(Project, self.visible(user), p)
 
     async def tasks(self, p: TaskFilter, user):
         q = select(Task)
+        if user.role != "admin":
+            q = q.where(
+                Task.project_id.in_(self.visible(user).with_only_columns(Project.id))
+            )
         if p.status:
             q = q.where(Task.status == p.status)
         if p.project_id is not None:

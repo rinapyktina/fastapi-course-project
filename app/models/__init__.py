@@ -30,6 +30,8 @@ class User(Base):
     __tablename__ = "users"
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(254), unique=True)
+    password_hash: Mapped[str | None]
+    role: Mapped[str] = mapped_column(String(12), server_default="user")
     name: Mapped[str]
     projects: Mapped[list["Project"]] = relationship()
     comments: Mapped[list["Comment"]] = relationship()
@@ -37,6 +39,7 @@ class User(Base):
 
 class Project(Base):
     __tablename__ = "projects"
+    members: Mapped[list[User]] = relationship(secondary="memberships", lazy="selectin")
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(150))
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
@@ -69,3 +72,13 @@ class Comment(Base):
     )
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+memberships = Table(
+    "memberships",
+    Base.metadata,
+    Column(
+        "project_id", ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True
+    ),
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+)

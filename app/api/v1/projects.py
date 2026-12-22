@@ -29,3 +29,8 @@ async def update_project(project_id: int, data: ProjectCreate, api: API) -> Proj
 @router.delete("/{project_id}", status_code=204)
 async def delete_project(project_id: int, api: API) -> None:
     await api.store.remove(await api.project(project_id, True))
+
+
+@router.put("/{project_id}/members/{user_id}", status_code=204)
+async def add_member(project_id: int, user_id: int, api: API) -> None:
+    await api.add_member(project_id, user_id)

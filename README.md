@@ -6,3 +6,4 @@ Python 3.11+. Из корня проекта в активном окружен�
 
 С ЛР3 используйте новую базу app.db. Перед запуском сервера выполните `alembic upgrade head`. Если остался .env от ЛР2, обновите DATABASE_URL по .env.example. Откат одной версии на учебной копии — `alembic downgrade -1`.
 С ЛР4 сначала создайте проект через POST /api/v1/projects с телом {"name":"Практикум"}, затем задачу через POST /api/v1/projects/{project_id}/tasks. В ЛР4 используется демонстрационный пользователь.
+С ЛР5 зарегистрируйтесь через /api/v1/auth/register, войдите через /api/v1/auth/login, в Authorize вставьте только access_token. Без APP_SECRET_KEY токены сбрасываются при перезапуске. Роли назначаются оператором через python -m app.role EMAIL manager.
