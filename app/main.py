@@ -5,10 +5,12 @@ from fastapi import FastAPI
 from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
 
+from app.api.deps import DB
 from app.api.v1 import attachments, auth, projects
 from app.api.v1.tasks import router
 from app.core.errors import configure
 from app.db.session import engine
+from app.repositories.store import Store
 
 
 @asynccontextmanager
@@ -39,3 +41,8 @@ def docs():
         swagger_css_url="/static/swagger-ui.css",
         swagger_favicon_url="/static/favicon-32x32.png",
     )
+
+
+@app.get("/health", tags=["System"])
+async def health(db: DB):
+    return {"ok": await Store(db).ping() == 1}

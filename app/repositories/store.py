@@ -85,3 +85,6 @@ class Store:
         else:
             q = q.where(Attachment.task_id == row.id)
         return (await self.db.scalars(q)).all()
+
+    async def ping(self):
+        return await self.db.scalar(select(1))
