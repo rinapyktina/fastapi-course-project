@@ -30,5 +30,7 @@ jobs:
       - run: python setup_env.py
       - run: docker compose up --build -d --wait --wait-timeout 150
       - run: docker compose ps && curl -fsS http://127.0.0.1:8000/health
+      - run: python check_persistence.py
+      - run: docker compose ps
       - if: always()
         run: docker compose down
